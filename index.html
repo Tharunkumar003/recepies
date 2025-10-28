@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Smart Recipes</title>
+<style>
+  body {
+    font-family: "Poppins", sans-serif;
+    margin: 0;
+    background-image: url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=1600&q=80');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    color: #333;
+  }
+  header {
+    background-color: rgba(255, 99, 71, 0.9);
+    color: white;
+    text-align: center;
+    padding: 25px;
+    font-size: 2em;
+    font-weight: bold;
+    letter-spacing: 2px;
+    box-shadow: 0 2px 15px rgba(0,0,0,0.3);
+  }
+  main {
+    padding: 30px;
+    max-width: 950px;
+    margin: 40px auto;
+    background: rgba(255,255,255,0.9);
+    border-radius: 15px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+  }
+  h2 {
+    color: #ff6347;
+    margin-bottom: 10px;
+    border-bottom: 2px solid #ff6347;
+    display: inline-block;
+  }
+  .items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 10px;
+  }
+  label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #fff5f3;
+    padding: 8px 14px;
+    border-radius: 20px;
+    border: 1px solid #ffb8a5;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  label:hover {
+    background: #ffe0d6;
+  }
+  input[type="checkbox"] {
+    accent-color: #ff6347;
+  }
+  button {
+    background-color: #ff6347;
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    font-size: 1.1em;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: 0.3s;
+    font-weight: bold;
+    margin-top: 20px;
+  }
+  button:hover {
+    background-color: #e94e33;
+  }
+  #output {
+    margin-top: 25px;
+    padding: 20px;
+    background: #fff8f6;
+    border: 2px solid #ff6347;
+    border-radius: 10px;
+    display: none;
+  }
+  #output h3 {
+    margin-top: 0;
+    color: #d84315;
+  }
+  ol {
+    padding-left: 20px;
+  }
+  .extra {
+    background: #fff2ef;
+    border-left: 5px solid #ff6347;
+    padding: 10px 15px;
+    margin-top: 15px;
+    border-radius: 8px;
+  }
+</style>
+</head>
+<body>
+
+<header>🍽️ Smart Recipes</header>
+
+<main>
+  <section>
+    <h2>🧺 Select Ingredients (Veg & Non-Veg)</h2>
+    <div class="items" id="ingredient-list">
+      <!-- Ingredients will be added dynamically -->
+    </div>
+  </section>
+
+  <div style="text-align:center;">
+    <button onclick="makeRecipe()">Make Recipe</button>
+  </div>
+
+  <div id="output">
+    <h3>Your Custom Recipe 🍴</h3>
+    <p id="recipeText"></p>
+
+    <h3>👩‍🍳 How to Make It:</h3>
+    <ol id="processSteps"></ol>
+
+    <div id="extraRecipe" class="extra"></div>
+  </div>
+</main>
+
+<script>
+  // Ingredient list (A–Z)
+  const ingredients = [
+    "Beef", "Broccoli", "Butter", "Cabbage", "Capsicum", "Carrot", "Cauliflower", 
+    "Cheese", "Chicken", "Chili", "Coconut", "Coriander", "Corn", "Cucumber", 
+    "Egg", "Fish", "Garlic", "Ginger", "Lemon", "Mushroom", "Mutton", "Onion", 
+    "Paneer", "Peas", "Potato", "Prawns", "Rice", "Salt", "Spinach", "Tomato", 
+    "Turmeric", "Yogurt"
+  ].sort();
+
+  // Suggested extra recipes
+  const extraRecipeSuggestions = {
+    Chicken: "Try <b>Butter Chicken</b> or <b>Chicken Biryani</b> next time!",
+    Fish: "How about a <b>Fish Fry</b> or <b>Fish Curry</b> for your next meal?",
+    Paneer: "You might also enjoy <b>Paneer Butter Masala</b> or <b>Chilli Paneer</b>!",
+    Egg: "Try making <b>Egg Curry</b> or <b>Egg Fried Rice</b>!",
+    Mutton: "Cook <b>Mutton Rogan Josh</b> or <b>Mutton Keema</b> next time!",
+    Potato: "Try <b>Aloo Gobi</b> or <b>Masala Fries</b>!",
+    Mushroom: "Try <b>Mushroom Masala</b> or <b>Stuffed Mushrooms</b>!",
+    Rice: "Pair it with <b>Veg Fried Rice</b> or <b>Chicken Pulao</b>!"
+  };
+
+  // Unique process steps for each major recipe
+  const recipeProcesses = {
+    Chicken: [
+      "Marinate chicken with yogurt, chili powder, turmeric, and salt for 30 minutes.",
+      "Heat oil in a pan, add onions, ginger, and garlic paste, and sauté till golden.",
+      "Add marinated chicken and cook for 10 minutes.",
+      "Add tomato puree and spices, then simmer for 15 minutes.",
+      "Finish with cream and coriander, serve hot with rice or roti."
+    ],
+    Fish: [
+      "Clean and marinate fish with turmeric, salt, and lemon juice for 15 minutes.",
+      "Heat oil in a pan and shallow fry the fish until golden brown.",
+      "In another pan, sauté onions, tomato, garlic, and chili.",
+      "Add coconut milk and cook the sauce for 10 minutes.",
+      "Add fried fish to the sauce and simmer gently for 5 minutes."
+    ],
+    Paneer: [
+      "Cut paneer into cubes and fry lightly till golden.",
+      "In a pan, heat butter, add chopped onions and tomatoes, cook till soft.",
+      "Add garlic, ginger, chili powder, and garam masala.",
+      "Blend mixture into a smooth sauce, then add paneer cubes.",
+      "Cook for 5–7 minutes and garnish with cream and coriander."
+    ],
+    Egg: [
+      "Boil eggs for 10 minutes and peel them.",
+      "Heat oil in a pan, add onions, ginger, garlic, and spices.",
+      "Add tomato puree and cook for 5 minutes.",
+      "Add boiled eggs and mix gently.",
+      "Cook for another 5 minutes and garnish with coriander."
+    ],
+    Mutton: [
+      "Marinate mutton with yogurt, ginger-garlic paste, and spices for 1 hour.",
+      "Heat oil in a pressure cooker, add onions, and sauté till brown.",
+      "Add marinated mutton and cook until sealed.",
+      "Add water and cook for 4–5 whistles.",
+      "Simmer until tender and serve with rice or naan."
+    ],
+    Veg: [
+      "Chop all vegetables evenly.",
+      "Heat oil in a pan and add garlic, onion, and chili.",
+      "Add all vegetables, salt, and pepper, sauté for 5–7 minutes.",
+      "Add a splash of soy sauce or spices for flavor.",
+      "Cook until soft and serve warm with rice or chapati."
+    ]
+  };
+
+  // Show ingredients dynamically
+  const container = document.getElementById("ingredient-list");
+  ingredients.forEach(item => {
+    const label = document.createElement("label");
+    label.innerHTML = `<input type="checkbox" value="${item}"> ${item}`;
+    container.appendChild(label);
+  });
+
+  // Main function
+  function makeRecipe() {
+    const checked = document.querySelectorAll('input[type="checkbox"]:checked');
+    const selectedItems = Array.from(checked).map(cb => cb.value);
+    const output = document.getElementById("output");
+    const recipeText = document.getElementById("recipeText");
+    const processSteps = document.getElementById("processSteps");
+    const extraRecipe = document.getElementById("extraRecipe");
+
+    if (selectedItems.length === 0) {
+      output.style.display = "block";
+      recipeText.innerHTML = "❗Please select at least one ingredient to create a recipe.";
+      processSteps.innerHTML = "";
+      extraRecipe.innerHTML = "";
+      return;
+    }
+
+    const mainIngredient = selectedItems.find(i =>
+      ["Chicken", "Fish", "Paneer", "Egg", "Mutton"].includes(i)
+    ) || "Veg";
+
+    const nameMap = {
+      Chicken: "Chicken Masala Delight",
+      Fish: "Fish Curry Special",
+      Paneer: "Paneer Butter Treat",
+      Egg: "Egg Curry Magic",
+      Mutton: "Mutton Royal Feast",
+      Veg: "Veggie Mix Curry"
+    };
+
+    recipeText.innerHTML = `
+      <strong>${nameMap[mainIngredient]}</strong><br><br>
+      <b>Ingredients:</b> ${selectedItems.join(", ")}.
+    `;
+
+    // Display process
+    const steps = recipeProcesses[mainIngredient];
+    processSteps.innerHTML = steps.map(s => `<li>${s}</li>`).join("");
+
+    // Extra recipe suggestion
+    const suggestion = extraRecipeSuggestions[mainIngredient]
+      ? `🍲 <b>Extra Recipe Suggestion:</b> ${extraRecipeSuggestions[mainIngredient]}`
+      : "🍴 Try experimenting with these ingredients for new flavors!";
+    extraRecipe.innerHTML = suggestion;
+
+    output.style.display = "block";
+    output.scrollIntoView({ behavior: "smooth" });
+  }
+</script>
+</body>
+</html>
